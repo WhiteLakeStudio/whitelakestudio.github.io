@@ -1,0 +1,31 @@
+name: Update stats
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: stats
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch from GoatCounter
+        run: node tools/fetch-stats.mjs "$RUNNER_TEMP/stats.json"
+        env:
+          GOATCOUNTER_CODE: whitelakeviz
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+      - name: Save to the stats branch (the site itself is not touched)
+        run: |
+          git config user.name "stats-bot"
+          git config user.email "stats-bot@users.noreply.github.com"
+          git checkout --orphan stats
+          git rm -rf . > /dev/null
+          cp "$RUNNER_TEMP/stats.json" stats.json
+          git add stats.json
+          git commit -m "stats"
+          git push --force origin stats

@@ -1,6 +1,6 @@
 /* WhiteLakeViz admin: edits data/projects.json + images through the GitHub API
    and regenerates every page in the browser (see build.js). No server needed. */
-import { initStats, renderStats, statsAction } from './stats.js?v=2';
+import { initStats, renderStats, statsAction } from './stats.js?v=4';
 import { buildSite, validate, slugify, CATEGORIES, CATEGORY_LABELS, SHOP_LABELS, SHOP_VERSION } from './build.js?v=5';
 
 const DEFAULT_REPO = 'whitelakestudio/whitelakestudio.github.io';
@@ -1086,7 +1086,7 @@ app.addEventListener('click', (e) => {
   const find = () => state.data.projects.find((p) => p.slug === slug);
   const i = Number(b.dataset.i);
   switch (act) {
-    case 'st-save': case 'st-period': case 'st-reload': statsAction(act, b); break;
+    case 'st-period': case 'st-reload': statsAction(act, b); break;
     case 'tab': state.tab = b.dataset.tab; renderList(); break;
     case 'up': moveInOrder(state.tab, slug, -1); break;
     case 'down': moveInOrder(state.tab, slug, 1); break;
@@ -1138,7 +1138,7 @@ logoutBtn.addEventListener('click', logout);
 /* ------------------------------------------------------------------ start */
 
 (function start() {
-  initStats({ app, nav: sectionNav, toast });
+  initStats({ app, nav: sectionNav, toast, read: (p) => api(p, { raw: true }), repo: () => state.repo });
   state.repo = localStorage.getItem(REPO_KEY) || DEFAULT_REPO;
   localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY);   // never keep a plain-text token
   if (hasVault()) renderUnlock(); else renderLogin();
