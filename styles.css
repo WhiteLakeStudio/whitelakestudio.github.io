@@ -1417,3 +1417,11 @@ html.has_modal { overflow: hidden; }
 }
 @media (max-width: 560px) { .shop_list { grid-template-columns: repeat(2, 1fr); gap: 1.6rem 0.9rem; } .shop_sub { flex-direction: column; gap: 0.15rem; } .set_meta { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .shop_media img, .shop_media, .shop_modal[open], .shop_modal[open]::backdrop { transition: none; animation: none; } }
+
+/* ---- form note, privacy page ---- */
+.form_note { margin: 0.2rem 0 0.9rem; font-size: 0.8rem; line-height: 1.4; color: #8d8d8d; }
+.form_note a, .footer_copyright a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.page_privacy { max-width: 760px; }
+.page_privacy h2 { margin: 2.2rem 0 0.6rem; font-size: 1.3rem; font-weight: 400; }
+.page_privacy p, .page_privacy li { line-height: 1.7; color: #cfcfcf; }
+.page_privacy ul { padding-left: 1.2rem; }

@@ -132,3 +132,38 @@ legend { padding: 0 0.5rem; color: var(--accent-text); }
 textarea.tall { min-height: 16rem; }
 .sections { margin-top: 0; }
 .card.mt { margin-top: 1.2rem; }
+
+/* ---- statistics ---- */
+.st-per { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.st-per button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin: 1.2rem 0; }
+.st-tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.st-l { color: var(--muted); font-size: 0.85rem; }
+.st-tile strong { font-size: 1.9rem; font-weight: 300; color: #fff; line-height: 1.2; }
+.st-d { font-size: 0.8rem; color: var(--muted); }
+.st-d.up { color: var(--ok); }
+.st-d.down { color: var(--danger); }
+.st-box, .st-list { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+.st-box h3, .st-list h3 { margin: 0 0 0.8rem; font-size: 0.95rem; font-weight: 400; color: #bbb; }
+.st-chart { display: block; width: 100%; height: auto; }
+.st-chart .grid line { stroke: var(--line); stroke-width: 1; }
+.st-chart .line { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linejoin: round; }
+.st-chart .area { fill: rgba(119, 0, 255, 0.16); }
+.st-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.78rem; margin-top: 0.4rem; }
+.st-axis .st-max { order: 4; }
+.st-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+.st-list ul { list-style: none; margin: 0; padding: 0; }
+.st-list li { display: flex; justify-content: space-between; gap: 0.8rem; padding: 0.35rem 0; border-top: 1px solid var(--line); font-size: 0.9rem; }
+.st-list li:first-child { border-top: 0; }
+.st-k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.st-v { color: #fff; white-space: nowrap; }
+.st-v small { color: var(--muted); }
+.st-foot { font-size: 0.82rem; margin-top: 1rem; }
+.st-warn { color: var(--danger); }
+.st-steps { padding-left: 1.2rem; color: #ccc; }
+.st-steps li { margin-bottom: 0.4rem; }
+.st-set { margin-top: 1.4rem; color: var(--muted); }
+.st-set summary { cursor: pointer; }
+.st-set label { display: block; margin: 0.8rem 0; font-size: 0.85rem; }
+.st-set input { display: block; width: 100%; max-width: 520px; margin-top: 0.25rem; padding: 0.5rem 0.7rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid #3a3a3a; border-radius: 8px; }
+code { background: #222; padding: 0.05rem 0.35rem; border-radius: 5px; }

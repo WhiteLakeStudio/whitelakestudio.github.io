@@ -16,6 +16,18 @@
     try { return localStorage.getItem(key); } catch (e) { return null; }
   }
 
+  /* ---------- 0. visit counter (GoatCounter: no cookies, no personal data) ----------
+     Create a free account at goatcounter.com, then put the site code here, e.g. 'whitelakeviz'.
+     While it is empty nothing is loaded and nothing is counted. */
+  var GOATCOUNTER = 'whitelakeviz';
+  if (GOATCOUNTER && !/^(localhost|127\.)/.test(location.hostname)) {
+    var gc = doc.createElement('script');
+    gc.async = true;
+    gc.src = 'https://gc.zgo.at/count.js';
+    gc.setAttribute('data-goatcounter', 'https://' + GOATCOUNTER + '.goatcounter.com/count');
+    doc.head.appendChild(gc);
+  }
+
   /* ---------- 1. mobile menu ---------- */
   var toggle = doc.querySelector('.toggle_btn');
   var menu = doc.querySelector('.dropdown_menu');
@@ -88,7 +100,6 @@
         if (res.ok) {
           status.textContent = text.ok;
           form.reset();
-          (window.dataLayer = window.dataLayer || []).push({ event: 'generate_lead', form_id: 'contact_form' });
           return;
         }
         return res.json().then(function (data) {
