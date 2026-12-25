@@ -130,15 +130,13 @@ function ordered(data) {
   return list;
 }
 
-/* --------------------------------------------------- shared chunks (GTM, footer) */
+/* --------------------------------------------------- shared chunks (footer) */
 
 function sharedChunks(galleryText) {
   const g = lf(galleryText);
-  const gtm = g.match(/<script>\(function\(w,d,s,l,i\)[\s\S]*?<\/script>/);
-  const noscript = g.match(/<noscript><iframe src="https:\/\/www\.googletagmanager\.com[\s\S]*?<\/noscript>/);
   const foot = g.match(/<div class="contact">[\s\S]*?<\/footer>/);
-  if (!gtm || !noscript || !foot) throw new Error('gallery.html: не знайдено GTM або футер');
-  return { gtm: gtm[0], noscript: noscript[0], footer: foot[0].replace(/src="icons\//g, 'src="/icons/') };
+  if (!foot) throw new Error('gallery.html: не знайдено футер');
+  return { footer: foot[0].replace(/src="icons\//g, 'src="/icons/') };
 }
 
 /* ------------------------------------------------------------------ project page */
@@ -223,7 +221,6 @@ function buildProject(p, i, list, lang, chunks, data) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     ${JS_FAILSAFE}
-    ${chunks.gtm}
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -248,7 +245,6 @@ ${JSON.stringify(ld, null, 2)}
 </head>
 
 <body>
-    ${chunks.noscript}
     <header id="home">
       <div class="navbar">
         <div class="logo">
@@ -557,7 +553,6 @@ function shell({ lang, title, desc, canonical, enUrl, ukUrl, ld, ogImage, ogType
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     ${JS_FAILSAFE}
-    ${chunks.gtm}
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}">
     <meta name="robots" content="${robots || 'index, follow, max-image-preview:large'}">
@@ -579,7 +574,6 @@ ${JSON.stringify(ld, null, 2)}
 </head>
 
 <body>
-    ${chunks.noscript}
     <header id="home">
       <div class="navbar">
         <div class="logo">
