@@ -558,5 +558,8 @@
         }
       }
     ]
+  },
+  "settings": {
+    "winter": true
   }
 }
