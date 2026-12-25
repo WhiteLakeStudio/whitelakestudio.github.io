@@ -219,12 +219,15 @@
       f.ph = Math.random() * 6.28; f.sw = 0.3 + Math.random() * 0.7;
       return f;
     }
-    function measure() {
+    var els = [], tEls = 0;
+    function measure(now) {
+      // the element list is refreshed once a second; positions are read on every frame so the
+      // snow on buttons and cards moves exactly with the page while scrolling
+      if (!els.length || now - tEls > 1000) { tEls = now; els = Array.prototype.slice.call(doc.querySelectorAll(SEL)); }
       surfaces = [];
-      var els = doc.querySelectorAll(SEL);
       for (var i = 0; i < els.length; i++) {
         var r = els[i].getBoundingClientRect();
-        if (r.width < 24 || r.height < 12 || r.bottom < 0 || r.top > H) continue;
+        if (r.width < 24 || r.height < 12 || r.bottom < -20 || r.top > H + 20) continue;
         var p = piles && piles.get(els[i]);
         var n = Math.ceil(r.width / COL);
         if (!p || p.length !== n) { p = new Float32Array(n); if (piles) piles.set(els[i], p); }
@@ -238,7 +241,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       while (flakes.length < count()) flakes.push(spawn({}, false));
       flakes.length = count();
-      measure();
+      measure(performance.now());
     }
     function land(s, x) {
       var c = Math.floor((x - s.l) / COL), p = s.p;
@@ -251,7 +254,7 @@
     }
     function frame(now) {
       raf = requestAnimationFrame(frame);
-      if (now - tSurf > 250) { tSurf = now; measure(); }
+      measure(now);
       ctx.clearRect(0, 0, W, H);
       // piles
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
