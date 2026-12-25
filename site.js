@@ -202,6 +202,114 @@
     } else start();
   })();
 
+  /* ---------- 5b. winter mode (home page): falling snow that settles on buttons and cards ----------
+     Switched on from the admin panel (Проєкти → «Зимовий режим»), which publishes /site-settings.json.
+     Skipped for prefers-reduced-motion. */
+  (function () {
+    if (reduce || !doc.querySelector('.hero_visual')) return;
+    var cv = null, ctx = null, W = 0, H = 0, dpr = 1, flakes = [], surfaces = [], raf = 0, tSurf = 0;
+    var SEL = '.hero_cta .btn, .logo, .links a, .project_link, .services_more, .cta_big, #my-form-button';
+    var piles = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var COL = 3;                                   // pile resolution in px
+
+    function count() { return Math.round(Math.min(150, Math.max(50, (W * H) / 14000))); }
+    function spawn(f, top) {
+      f.x = Math.random() * W; f.y = top ? -10 - Math.random() * 40 : Math.random() * H;
+      f.r = 1 + Math.random() * 2.2; f.vy = 0.5 + f.r * 0.35 + Math.random() * 0.4;
+      f.ph = Math.random() * 6.28; f.sw = 0.3 + Math.random() * 0.7;
+      return f;
+    }
+    function measure() {
+      surfaces = [];
+      var els = doc.querySelectorAll(SEL);
+      for (var i = 0; i < els.length; i++) {
+        var r = els[i].getBoundingClientRect();
+        if (r.width < 24 || r.height < 12 || r.bottom < 0 || r.top > H) continue;
+        var p = piles && piles.get(els[i]);
+        var n = Math.ceil(r.width / COL);
+        if (!p || p.length !== n) { p = new Float32Array(n); if (piles) piles.set(els[i], p); }
+        surfaces.push({ l: r.left, r: r.right, t: r.top, p: p, cap: Math.min(7, Math.max(3, r.height * 0.18)) });
+      }
+    }
+    function resize() {
+      W = window.innerWidth; H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      while (flakes.length < count()) flakes.push(spawn({}, false));
+      flakes.length = count();
+      measure();
+    }
+    function land(s, x) {
+      var c = Math.floor((x - s.l) / COL), p = s.p;
+      for (var k = -2; k <= 2; k++) {
+        var i = c + k;
+        if (i < 0 || i >= p.length) continue;
+        var add = 0.5 / (1 + Math.abs(k) * 1.2);
+        if (p[i] < s.cap) p[i] = Math.min(s.cap, p[i] + add);
+      }
+    }
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      if (now - tSurf > 250) { tSurf = now; measure(); }
+      ctx.clearRect(0, 0, W, H);
+      // piles
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      for (var s = 0; s < surfaces.length; s++) {
+        var S = surfaces[s], p = S.p, any = false;
+        ctx.beginPath();
+        ctx.moveTo(S.l, S.t + 1);
+        for (var i = 0; i < p.length; i++) { if (p[i] > 0.2) any = true; ctx.lineTo(S.l + i * COL, S.t - p[i]); }
+        ctx.lineTo(S.r, S.t + 1);
+        ctx.closePath();
+        if (any) ctx.fill();
+      }
+      // flakes
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      for (var n = 0; n < flakes.length; n++) {
+        var f = flakes[n], py = f.y;
+        f.y += f.vy; f.ph += 0.02; f.x += Math.sin(f.ph) * f.sw;
+        var hit = false;
+        for (var q = 0; q < surfaces.length; q++) {
+          var T = surfaces[q];
+          if (f.x > T.l && f.x < T.r) {
+            var c = Math.floor((f.x - T.l) / COL), top = T.t - (T.p[c] || 0);
+            if (py <= top && f.y >= top - 0.5 && f.r < 3.2) { land(T, f.x); hit = true; break; }
+          }
+        }
+        if (hit || f.y > H + 6 || f.x < -10 || f.x > W + 10) { spawn(f, true); continue; }
+        ctx.moveTo(f.x + f.r, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+      }
+      ctx.fill();
+    }
+    function start() {
+      if (!cv) {
+        cv = doc.createElement('canvas');
+        cv.className = 'snow_canvas';
+        cv.setAttribute('aria-hidden', 'true');
+        ctx = cv.getContext && cv.getContext('2d');
+        if (!ctx) { cv = null; return; }
+        doc.body.appendChild(cv);
+        window.addEventListener('resize', resize);
+      }
+      cv.style.display = '';
+      resize();
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    doc.addEventListener('visibilitychange', function () {
+      if (!cv) return;
+      if (doc.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } } else if (!raf) raf = requestAnimationFrame(frame);
+    });
+    if (window.fetch) {
+      fetch('/site-settings.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (s) { if (s && s.winter === true) start(); })
+        .catch(function () { /* no settings file: no snow */ });
+    }
+  })();
+
   /* ---------- 6. language suggestion (instead of an automatic redirect) ---------- */
   (function () {
     if (lang !== 'en') return;

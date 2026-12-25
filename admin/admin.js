@@ -256,6 +256,7 @@ async function loadRepo() {
   state.data.services = state.data.services || { updated: '', intro: { en: '', uk: '' }, note: { en: '', uk: '' }, items: [] };
   state.data.posts = state.data.posts || [];
   state.data.shop = state.data.shop || { items: [] };
+  state.data.settings = state.data.settings || {};
   state.data.shop.items = state.data.shop.items || [];
   state.baseJson = JSON.stringify(state.data);
   state.baseServices = JSON.stringify(state.data.services);
@@ -355,6 +356,10 @@ function renderProjects() {
       <button data-act="new" class="primary">+ Новий проєкт</button>
       <button data-act="sizes" title="Один раз: прочитати розміри наявних фото, щоб сторінки не «стрибали» під час завантаження">Оновити розміри фото</button>
     </div>
+  </div>
+  <div class="winter_row">
+    <button class="small" data-act="winter" aria-pressed="${!!(d.settings && d.settings.winter)}">❄ Зимовий режим: ${d.settings && d.settings.winter ? 'увімкнено' : 'вимкнено'}</button>
+    <span class="muted">Сніг на головній сторінці, який осідає на кнопках і картках. Після зміни натисніть «Опублікувати».</span>
   </div>
   <div class="tabs" role="group" aria-label="Розділ">
     <button data-act="tab" data-tab="home" aria-pressed="${tab === 'home'}">Головна</button>
@@ -649,6 +654,7 @@ async function publish() {
       entries.push({ path: `images/${name}`, mode: '100644', type: 'blob', sha: blob.sha });
     }
     for (const [path, content] of Object.entries(out)) entries.push({ path, mode: '100644', type: 'blob', content });
+    entries.push({ path: 'site-settings.json', mode: '100644', type: 'blob', content: JSON.stringify({ winter: !!(data.settings && data.settings.winter) }) + '\n' });
     entries.push({ path: 'data/projects.json', mode: '100644', type: 'blob', content: JSON.stringify(data, null, 2) + '\n' });
     for (const path of existing) {
       const stale = !generated.has(path) && (/^(ua\/)?(projects|blog|shop)\/[^/]+\.html$/.test(path) || path === 'services.html' || path === 'ua/services.html');
@@ -1087,6 +1093,7 @@ app.addEventListener('click', (e) => {
   const i = Number(b.dataset.i);
   switch (act) {
     case 'st-period': case 'st-reload': statsAction(act, b); break;
+    case 'winter': state.data.settings.winter = !state.data.settings.winter; renderList(); break;
     case 'tab': state.tab = b.dataset.tab; renderList(); break;
     case 'up': moveInOrder(state.tab, slug, -1); break;
     case 'down': moveInOrder(state.tab, slug, 1); break;

@@ -167,3 +167,7 @@ textarea.tall { min-height: 16rem; }
 .st-set label { display: block; margin: 0.8rem 0; font-size: 0.85rem; }
 .st-set input { display: block; width: 100%; max-width: 520px; margin-top: 0.25rem; padding: 0.5rem 0.7rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid #3a3a3a; border-radius: 8px; }
 code { background: #222; padding: 0.05rem 0.35rem; border-radius: 5px; }
+
+.winter_row { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin: 0.4rem 0 1rem; }
+.winter_row button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.winter_row .muted { font-size: 0.85rem; }
