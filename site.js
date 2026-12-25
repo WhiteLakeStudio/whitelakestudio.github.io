@@ -208,9 +208,9 @@
   (function () {
     if (reduce || !doc.querySelector('.hero_visual')) return;
     var cv = null, ctx = null, W = 0, H = 0, dpr = 1, flakes = [], surfaces = [], raf = 0, tSurf = 0;
-    var SEL = '.hero_cta .btn, .logo, .links a, .project_link, .services_more, .cta_big, #my-form-button';
+    var SEL = '.hero_cta .btn, .links a, .project_link, .services_more, .cta_big, #my-form-button';
     var piles = typeof WeakMap === 'function' ? new WeakMap() : null;
-    var COL = 3;                                   // pile resolution in px
+    var COL = 3, mx = -999, my = -999, mvx = 0, lastX = 0, parts = [];                                   // pile resolution in px
 
     function count() { return Math.round(Math.min(150, Math.max(50, (W * H) / 14000))); }
     function spawn(f, top) {
@@ -231,7 +231,7 @@
         var p = piles && piles.get(els[i]);
         var n = Math.ceil(r.width / COL);
         if (!p || p.length !== n) { p = new Float32Array(n); if (piles) piles.set(els[i], p); }
-        surfaces.push({ l: r.left, r: r.right, t: r.top, p: p, cap: Math.min(7, Math.max(3, r.height * 0.18)) });
+        surfaces.push({ l: r.left, r: r.right, t: r.top, b: r.bottom, p: p, cap: els[i].closest('.links') ? 3.5 : Math.min(13, Math.max(6, r.height * 0.3)) });
       }
     }
     function resize() {
@@ -245,10 +245,10 @@
     }
     function land(s, x) {
       var c = Math.floor((x - s.l) / COL), p = s.p;
-      for (var k = -2; k <= 2; k++) {
+      for (var k = -3; k <= 3; k++) {
         var i = c + k;
         if (i < 0 || i >= p.length) continue;
-        var add = 0.5 / (1 + Math.abs(k) * 1.2);
+        var add = 1.6 / (1 + Math.abs(k) * 1.1);
         if (p[i] < s.cap) p[i] = Math.min(s.cap, p[i] + add);
       }
     }
@@ -256,6 +256,21 @@
       raf = requestAnimationFrame(frame);
       measure(now);
       ctx.clearRect(0, 0, W, H);
+      // pointer over a button or card sweeps its snow off
+      if (mx > -900) {
+        for (var h = 0; h < surfaces.length; h++) {
+          var Z = surfaces[h];
+          if (mx < Z.l || mx > Z.r || my < Z.t - 18 || my > Z.b) continue;
+          var c0 = Math.floor((mx - Z.l) / COL);
+          for (var d = -16; d <= 16; d++) {
+            var ix = c0 + d;
+            if (ix < 0 || ix >= Z.p.length || Z.p[ix] < 0.08) continue;
+            if (d % 3 === 0) puff(Z.l + ix * COL, Z.t - Z.p[ix], Z.p[ix]);
+            Z.p[ix] = Math.max(0, Z.p[ix] * 0.45 - 0.15);
+          }
+        }
+      }
+      mvx *= 0.9;
       // piles
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
       for (var s = 0; s < surfaces.length; s++) {
@@ -272,7 +287,12 @@
       ctx.beginPath();
       for (var n = 0; n < flakes.length; n++) {
         var f = flakes[n], py = f.y;
-        f.y += f.vy; f.ph += 0.02; f.x += Math.sin(f.ph) * f.sw;
+        if (mx > -900) {
+          var ddx = f.x - mx, ddy = f.y - my;
+          if (ddx * ddx + ddy * ddy < 12100) f.vx = (f.vx || 0) + mvx * 0.05 + (ddx > 0 ? 0.06 : -0.06);
+        }
+        f.vx = (f.vx || 0) * 0.94;
+        f.y += f.vy; f.ph += 0.02; f.x += Math.sin(f.ph) * f.sw + f.vx;
         var hit = false;
         for (var q = 0; q < surfaces.length; q++) {
           var T = surfaces[q];
@@ -286,8 +306,53 @@
         ctx.arc(f.x, f.y, f.r, 0, 6.2832);
       }
       ctx.fill();
+      // puffs of snow thrown up by the sweep
+      for (var u = parts.length - 1; u >= 0; u--) {
+        var P = parts[u];
+        P.x += P.vx; P.y += P.vy; P.vy += 0.12; P.vx *= 0.98; P.life -= 0.025;
+        if (P.life <= 0) { parts.splice(u, 1); continue; }
+        ctx.fillStyle = 'rgba(255,255,255,' + (P.life * 0.9).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(P.x, P.y, P.r, 0, 6.2832); ctx.fill();
+      }
+    }
+    window.addEventListener('pointermove', function (e) {
+      mvx = Math.max(-30, Math.min(30, e.clientX - lastX)); lastX = e.clientX; mx = e.clientX; my = e.clientY;
+    }, { passive: true });
+    doc.addEventListener('pointerleave', function () { mx = my = -999; });
+    function puff(x, y, h) {
+      var n = Math.min(8, Math.ceil(h * 1.5));
+      for (var i = 0; i < n && parts.length < 280; i++) {
+        parts.push({ x: x, y: y, vx: (Math.random() - 0.5) * 3 + mvx * 0.15, vy: -Math.random() * 2.4 - 0.4, r: 0.8 + Math.random() * 1.6, life: 1 });
+      }
+    }
+    var decorated = false;
+    var HAT = '<svg class="w_hat" width="32" height="29" viewBox="0 0 44 40" aria-hidden="true"><path d="M6 30 C8 14 18 5 31 9 C35 11 37 16 38 30 Z" fill="#d6262f"/><path d="M4 28 Q22 34 40 28 L41 35 Q22 41 3 35 Z" fill="#fff"/><circle cx="33" cy="8" r="5" fill="#fff"/></svg>';
+    var MAN = '<svg class="w_snowman" width="92" height="132" viewBox="0 0 92 132" aria-hidden="true"><ellipse cx="46" cy="128" rx="40" ry="5" fill="#fff" opacity=".95"/><circle cx="46" cy="100" r="26" fill="#f4f7fb"/><circle cx="46" cy="64" r="20" fill="#f4f7fb"/><circle cx="46" cy="34" r="15" fill="#fafcff"/><circle cx="41" cy="31" r="1.8" fill="#222"/><circle cx="51" cy="31" r="1.8" fill="#222"/><path d="M46 35 L58 38 L46 40 Z" fill="#ff8a2a"/><path d="M32 46 Q46 56 60 46 L60 53 Q46 63 32 53 Z" fill="#7700ff"/><path d="M54 52 L60 70 L52 70 Z" fill="#7700ff"/><circle cx="46" cy="70" r="2" fill="#333"/><circle cx="46" cy="82" r="2" fill="#333"/><circle cx="46" cy="94" r="2" fill="#333"/><rect x="34" y="14" width="24" height="5" rx="2" fill="#222"/><rect x="38" y="2" width="16" height="14" rx="2" fill="#222"/><rect x="38" y="11" width="16" height="3" fill="#7700ff"/><path d="M26 66 L8 54 M66 66 L84 56" stroke="#5b4630" stroke-width="3" stroke-linecap="round"/></svg>';
+    function placeHat() {
+      var a = doc.querySelector('.logo a'), hat = doc.querySelector('.w_hat');
+      var img = a && a.querySelector('img');
+      if (!a || !img || !hat || !img.offsetWidth) return;
+      var ir = img.getBoundingClientRect(), ar = a.getBoundingClientRect();
+      hat.style.left = (ir.left - ar.left + ir.width * 0.285 - 15) + 'px';
+      hat.style.top = (ir.top - ar.top + 3) + 'px';
+    }
+    function decorate() {
+      if (decorated) return;
+      decorated = true;
+      html.classList.add('winter_on');
+      var logo = doc.querySelector('.logo a');
+      if (logo) {
+        logo.style.position = 'relative';
+        logo.insertAdjacentHTML('beforeend', HAT);
+        var img = logo.querySelector('img');
+        if (img && !img.complete) img.addEventListener('load', placeHat);
+        placeHat();
+        window.addEventListener('resize', placeHat);
+      }
+      doc.body.insertAdjacentHTML('beforeend', MAN + '<div class="w_garland" aria-hidden="true"></div>');
     }
     function start() {
+      decorate();
       if (!cv) {
         cv = doc.createElement('canvas');
         cv.className = 'snow_canvas';
