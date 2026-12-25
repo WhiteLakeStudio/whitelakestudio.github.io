@@ -560,6 +560,6 @@
     ]
   },
   "settings": {
-    "winter": false
+    "winter": true
   }
 }
